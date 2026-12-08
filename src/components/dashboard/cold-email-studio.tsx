@@ -43,6 +43,7 @@ import { cn } from "@/lib/utils"
 type Stage = (typeof SALES_STAGES)[number]
 type EmailLang = "ms" | "en"
 type QueueFilter = "lead" | "contacted" | "all"
+type ChannelFilter = "all" | "email" | "whatsapp"
 type ViewMode = "edit" | "preview" | "split"
 type PreviewDevice = "desktop" | "mobile"
 type SequenceStep = 0 | 1 | 2 | 3
@@ -186,7 +187,7 @@ const COPY = defineCopy({
     previewTo: (email: string) => `kepada ${email}`,
     noSubject: "(Tiada subjek lagi)",
     noBody: "Mula menulis di sebelah kiri untuk melihat pratonton emel.",
-    signatureLine: (name: string, email: string) => `${name} · Pengasas bersama, dialisis.my · ${email}`,
+    signatureLine: (name: string, email: string) => `${name} · Co-founder, dialisis.my · ${email}`,
     saveDraft: "Simpan Draf",
     saving: "Menyimpan...",
     draftSaved: "Draf disimpan",
@@ -376,13 +377,28 @@ export function ColdEmailStudio({
   const t = useCopy(COPY)
   const [search, setSearch] = useState("")
   const [queueFilter, setQueueFilter] = useState<QueueFilter>("lead")
+  const [channelFilter, setChannelFilter] = useState<ChannelFilter>("all")
+
+  const isWhatsappFirst = (p: SalesProspectRow) =>
+    Boolean(p.primaryChannel?.startsWith("WhatsApp"))
+  const isEmailFirst = (p: SalesProspectRow) =>
+    Boolean(p.primaryChannel && !isWhatsappFirst(p))
 
   const leadCount = prospects.filter((p) => p.stage === "lead").length
   const contactedCount = prospects.filter((p) => p.stage !== "lead").length
 
-  const filteredProspects = prospects.filter((p) => {
+  const stageProspects = prospects.filter((p) => {
     if (queueFilter === "lead" && p.stage !== "lead") return false
     if (queueFilter === "contacted" && p.stage === "lead") return false
+    return true
+  })
+
+  const emailFirstCount = stageProspects.filter(isEmailFirst).length
+  const whatsappFirstCount = stageProspects.filter(isWhatsappFirst).length
+
+  const filteredProspects = stageProspects.filter((p) => {
+    if (channelFilter === "email" && !isEmailFirst(p)) return false
+    if (channelFilter === "whatsapp" && !isWhatsappFirst(p)) return false
     const q = search.trim().toLowerCase()
     if (!q) return true
     return [p.organization, p.contactName, p.email, p.notes]
@@ -423,6 +439,29 @@ export function ColdEmailStudio({
                 aria-pressed={queueFilter === pill.value}
                 className="h-7 flex-1 rounded-full px-2 text-xs"
                 onClick={() => setQueueFilter(pill.value)}
+              >
+                <span className="truncate">{pill.label}</span>
+                <span className="font-mono tabular-nums opacity-75">{pill.count}</span>
+              </Button>
+            ))}
+          </div>
+
+          <div className="flex gap-1.5" role="group">
+            {(
+              [
+                { value: "all", label: t.filterAll, count: stageProspects.length },
+                { value: "email", label: t.emailFirstBadge, count: emailFirstCount },
+                { value: "whatsapp", label: t.whatsappFirstBadge, count: whatsappFirstCount },
+              ] as const
+            ).map((pill) => (
+              <Button
+                key={pill.value}
+                type="button"
+                size="sm"
+                variant={channelFilter === pill.value ? "secondary" : "outline"}
+                aria-pressed={channelFilter === pill.value}
+                className="h-7 flex-1 rounded-full px-2 text-xs"
+                onClick={() => setChannelFilter(pill.value)}
               >
                 <span className="truncate">{pill.label}</span>
                 <span className="font-mono tabular-nums opacity-75">{pill.count}</span>
