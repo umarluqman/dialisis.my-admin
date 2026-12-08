@@ -14,7 +14,7 @@ const SORTS = ["views", "contacts", "rate", "leads"] as const
 type SortKey = (typeof SORTS)[number]
 
 const INITIAL_LIMIT = 10
-const COLUMNS = "md:grid-cols-[minmax(0,1fr)_repeat(4,6.5rem)_1.25rem]"
+const COLUMNS = "md:grid-cols-[minmax(0,1fr)_repeat(4,7rem)_1.25rem]"
 
 function sortValue(branch: AnalyticsBranch, sort: SortKey) {
   if (sort === "rate") return contactRate(branch.contactVisitors, branch.visitors)
@@ -55,8 +55,8 @@ const COPY = defineCopy({
   ms: {
     sorts: {
       views: "Paparan",
-      contacts: "Hubungan",
-      rate: "Kadar hubungan",
+      contacts: "Klik hubungi",
+      rate: "Kadar klik",
       leads: "Permohonan",
     },
     attention: {
@@ -65,13 +65,13 @@ const COPY = defineCopy({
         hint: "Tiada sesiapa membuka halaman pusat ini di dialisis.my dalam tempoh ini.",
       },
       contacts: {
-        label: "Tiada hubungan",
+        label: "Tiada klik hubungi",
         hint: "Ada yang melihat pusat ini, tetapi tiada sesiapa menekan Panggil, WhatsApp atau Arah.",
       },
     },
     title: "Prestasi pusat",
     count: (shown: string, total: string) => `${shown} daripada ${total} pusat`,
-    description: "Hubungan dikira apabila pelawat menekan Panggil, WhatsApp atau Arah di dialisis.my.",
+    description: "Klik hubungi dikira apabila pelawat menekan Panggil, WhatsApp atau Arah di dialisis.my.",
     search: "Cari pusat",
     searchPlaceholder: "Cari mengikut nama atau bandar",
     sortBy: "Susun mengikut",

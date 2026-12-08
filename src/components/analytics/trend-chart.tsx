@@ -47,13 +47,13 @@ const COPY = defineCopy({
     metrics: {
       views: "Paparan",
       visitors: "Pelawat",
-      contacts: "Hubungan",
+      contacts: "Klik hubungi",
       leads: "Permohonan",
     },
     units: {
       views: "paparan",
       visitors: "pelawat",
-      contacts: "hubungan",
+      contacts: "klik hubungi",
       leads: "permohonan",
     },
     series: {
